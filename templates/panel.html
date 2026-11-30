@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "_ui.html" import ico, est %}{% block title %}Panel resumen{% endblock %}
+{% block head %}{% include "_leaflet.html" %}{% endblock %}
+{% block content %}
+<section class="card hero">
+  <h1>¡Hola, {{ user.nombre.split(' ')[0] }}!</h1>
+  {% if user.rol=='ciudadano' %}<p>Reporta un daño público y sigue su atención en tiempo real.</p><a class="btn ac" href="{{ url_for('nueva') }}">{{ ico('mas') }} Reportar daño público</a>
+  {% elif user.rol=='funcionario' %}<p>Estas son las incidencias asignadas a tu departamento.</p><a class="btn ac" href="{{ url_for('incidencias', estado='Pendiente') }}">Ver pendientes</a>
+  {% else %}<p>Indicadores de atención ciudadana del municipio.</p><a class="btn ac" href="{{ url_for('incidencias') }}">Ver todas las incidencias</a>{% endif %}
+</section>
+<div class="grid4">{% for e in ESTADOS %}<a class="stat s-{{ e|replace(' ','-') }}" style="text-decoration:none;color:inherit" href="{{ url_for('incidencias', estado=e) }}"><b>{{ conteo[e] }}</b><span>{{ e }}</span></a>{% endfor %}</div>
+<div class="cols">
+  <section class="card"><h2>Mapa de incidencias</h2>
+    <div class="map" id="map-panel" data-puntos='{{ puntos|tojson }}'></div>
+    {% if not puntos %}<p class="sub">Aún no hay incidencias con ubicación en el mapa.</p>{% endif %}
+    <p class="sub">Rojo: pendiente · Ámbar: en proceso · Verde: resuelta · Gris: cerrada</p></section>
+  <section class="card"><h2>Novedades recientes</h2>
+    {% for i in recientes %}<p style="margin:.2rem 0 .9rem"><a class="fol" href="{{ url_for('detalle', iid=i.id_incidencia) }}">{{ i.folio }}</a> {{ est(i.estado) }}<br>{{ i.categoria }}<span class="sub"> · {{ i.ubicacion }}</span></p>
+    {% else %}<p class="vacio">{% if user.rol=='ciudadano' %}Todavía no has reportado nada. <a href="{{ url_for('nueva') }}">Crea tu primer reporte</a>.{% else %}No hay incidencias registradas.{% endif %}</p>{% endfor %}
+    {% if user.rol=='ciudadano' %}<h2 style="margin-top:1rem">¿Cómo funciona?</h2><ol class="pasos"><li><b>Reporta</b> con foto y ubicación.</li><li><b>Asignamos</b> el caso al departamento correcto.</li><li><b>Te avisamos</b> cuando cambie su estado.</li></ol>{% endif %}
+  </section>
+</div>
+{% if gestion %}
+<section class="card"><h2>Indicadores de gestión</h2>
+  <p><a class="btn sm sec" href="{{ url_for('exportar_csv') }}">Descargar incidencias (CSV)</a></p>
+  <div class="grid4"><div class="stat"><b>{{ total }}</b><span>Incidencias totales</span></div>
+  <div class="stat"><b>{{ gestion.pct }}%</b><span>Resueltas o cerradas</span></div>
+  <div class="stat"><b>{{ gestion.horas if gestion.horas is not none else '—' }}{% if gestion.horas is not none %} h{% endif %}</b><span>Tiempo promedio hasta resolver</span></div></div>
+  <div class="cols"><div><h2>Por categoría</h2>{% set mx = (gestion.por_cat|map(attribute='n')|max) if gestion.por_cat else 1 %}
+    {% for r in gestion.por_cat %}<div class="bar"><span>{{ r.k }}</span><div class="t"><i style="width:{{ (100*r.n/mx)|round }}%"></i></div><b>{{ r.n }}</b></div>{% else %}<p class="vacio">Sin datos todavía.</p>{% endfor %}</div>
+  <div><h2>Por departamento</h2>{% set mx2 = (gestion.por_dep|map(attribute='n')|max) if gestion.por_dep else 1 %}
+    {% for r in gestion.por_dep %}<div class="bar"><span>{{ r.k }}</span><div class="t"><i style="width:{{ (100*r.n/mx2)|round }}%"></i></div><b>{{ r.n }}</b></div>{% else %}<p class="vacio">Sin datos todavía.</p>{% endfor %}</div></div>
+</section>{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "auth.html" %}{% from "_ui.html" import reglas %}{% block title %}Crear cuenta{% endblock %}
+{% block form %}
+<a class="volver" href="{{ url_for('acceso') }}">&lsaquo; Volver a los accesos</a>
+<h2>Crear cuenta ciudadana</h2><p class="sub">Regístrate para reportar daños públicos y dar seguimiento.</p>
+<form method="post" novalidate onsubmit="return this.checkValidity()||(this.reportValidity(),false)"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="nombre">Nombre completo</label><input id="nombre" name="nombre" required minlength="3" maxlength="80" autocomplete="name" value="{{ f.get('nombre','') }}">
+  <label for="correo">Correo electrónico</label>
+  <div><input id="correo" name="correo" type="email" data-email required autocomplete="email" inputmode="email" placeholder="nombre@dominio.com" value="{{ f.get('correo','') }}"><div class="fm" aria-live="polite"></div></div>
+  <div class="r2"><div><label for="cedula">Cédula <small>(opcional)</small></label><input id="cedula" name="cedula" placeholder="8-1001-321" pattern="(?:\d{1,2}|PE|E|N|\d{1,2}(?:AV|PI))-\d{1,4}-\d{1,6}" title="Ejemplo: 8-1001-321" value="{{ f.get('cedula','') }}"></div>
+  <div><label for="telefono">Teléfono móvil</label><input id="telefono" name="telefono" type="tel" inputmode="tel" required pattern="[0-9+\-\s()]{7,20}" placeholder="6123-4567" autocomplete="tel" value="{{ f.get('telefono','') }}"></div></div>
+  <label for="password">Contraseña</label>
+  <div class="pw"><input id="password" name="password" type="password" required minlength="8" maxlength="64" data-clave autocomplete="new-password"><button type="button" data-ver="password" aria-label="Mostrar u ocultar la contraseña">Mostrar</button></div>
+  {{ reglas('password') }}
+  <label for="password2">Repite la contraseña</label>
+  <div><input id="password2" name="password2" type="password" required data-igual="password" autocomplete="new-password"><div class="fm" aria-live="polite"></div></div>
+  <p><button class="btn full" type="submit">Crear cuenta</button></p>
+</form>
+<p class="cambio">¿Ya tienes cuenta? <a href="{{ url_for('login_portal', portal='ciudadano') }}">Ingresa aquí</a></p>
+{% endblock %}

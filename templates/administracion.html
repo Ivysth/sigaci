@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "_ui.html" import reglas %}{% block title %}Administración{% endblock %}
+{% block content %}
+<div class="ph"><div><h1>Administración</h1><p>Usuarios, departamentos y categorías del sistema.</p></div></div>
+<nav class="tabs"><a class="{{ 'on' if tab=='usuarios' }}" href="?tab=usuarios">Usuarios</a><a class="{{ 'on' if tab=='departamentos' }}" href="?tab=departamentos">Departamentos</a><a class="{{ 'on' if tab=='categorias' }}" href="?tab=categorias">Categorías</a></nav>
+{% if tab=='usuarios' %}
+<form class="card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="accion" value="usuario"><h2>Registrar personal municipal</h2>
+  <div class="r2"><div><label for="nombre">Nombre completo</label><input id="nombre" name="nombre" required minlength="3" maxlength="80" autocomplete="off"></div>
+  <div><label for="correo">Correo institucional</label><div><input id="correo" name="correo" type="email" data-email required inputmode="email" autocomplete="off" placeholder="nombre@dominio.com"><div class="fm"></div></div></div>
+  <div><label for="rol">Rol</label><select id="rol" name="rol" data-rol><option value="funcionario">Funcionario</option><option value="alcaldia">Alcaldía (solo consulta)</option><option value="administrador">Administrador</option></select></div>
+  <div><label for="departamento">Departamento <small>(solo funcionarios)</small></label><select id="departamento" name="departamento" data-dep><option value="">—</option>{% for d in deps %}<option value="{{ d.id_departamento }}">{{ d.nombre }}</option>{% endfor %}</select></div>
+  <div><label for="telefono">Teléfono <small>(opcional)</small></label><input id="telefono" name="telefono" type="tel" pattern="[0-9+\-\s()]{7,20}"></div>
+  <div><label for="password">Contraseña temporal</label><div class="pw"><input id="password" name="password" type="password" required minlength="8" maxlength="64" data-clave autocomplete="new-password"><button type="button" data-ver="password" aria-label="Mostrar u ocultar la contraseña">Mostrar</button></div></div></div>
+  {{ reglas('password') }}
+  <p><button class="btn" type="submit">Crear usuario</button></p></form>
+<div class="card sc"><table class="resp"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Departamento</th><th>Cuenta</th></tr></thead><tbody>
+{% for u in usuarios %}<tr><td data-l="Nombre">{{ u.nombre }}</td><td data-l="Correo">{{ u.correo }}</td><td data-l="Rol">{{ ROLES[u.rol] }}</td><td data-l="Departamento">{{ u.departamento or '—' }}</td>
+<td data-l="Cuenta">{% if u.id_usuario==user.id_usuario %}<span class="sub">Tu cuenta</span>{% else %}<form method="post" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="accion" value="estado_usuario"><input type="hidden" name="id_usuario" value="{{ u.id_usuario }}"><button class="btn sm {{ 'sec' if u.activo }}" type="submit">{{ 'Desactivar' if u.activo else 'Activar' }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% elif tab=='departamentos' %}
+<form class="card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="accion" value="departamento"><h2>Agregar departamento</h2>
+  <div class="r2"><div><label for="dn">Nombre</label><input id="dn" name="nombre" required maxlength="60"></div><div><label for="dr">Responsable</label><input id="dr" name="responsable" maxlength="80"></div></div>
+  <label for="dd">Descripción</label><input id="dd" name="descripcion" maxlength="200"><p><button class="btn" type="submit">Agregar</button></p></form>
+<div class="card sc"><table class="resp"><thead><tr><th>Departamento</th><th>Descripción</th><th>Incidencias</th></tr></thead><tbody>{% for d in deps %}<tr><td data-l="Departamento"><strong>{{ d.nombre }}</strong><div class="sub">{{ d.responsable or '' }}</div></td><td data-l="Descripción">{{ d.descripcion or '—' }}</td><td data-l="Incidencias">{{ d.n }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}
+<form class="card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="accion" value="categoria"><h2>Agregar categoría</h2>
+  <div class="r2"><div><label for="cn">Nombre</label><input id="cn" name="nombre" required maxlength="50"></div>
+  <div><label for="cdep">Departamento que la atiende</label><select id="cdep" name="departamento" required>{% for d in deps %}<option value="{{ d.id_departamento }}">{{ d.nombre }}</option>{% endfor %}</select></div>
+  <div><label for="cs">Plazo de atención (días)</label><input id="cs" name="dias_sla" type="number" min="1" max="60" value="5" required></div>
+  <div><label for="cd">Descripción</label><input id="cd" name="descripcion" maxlength="150"></div></div>
+  <p><button class="btn" type="submit">Agregar</button></p></form>
+<div class="card sc"><table class="resp"><thead><tr><th>Categoría</th><th>Departamento</th><th>Plazo</th></tr></thead><tbody>{% for c in cats %}<tr><td data-l="Categoría"><strong>{{ c.nombre }}</strong><div class="sub">{{ c.descripcion or '' }}</div></td><td data-l="Departamento">{{ c.departamento }}</td><td data-l="Plazo">{{ c.dias_sla }} día(s)</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

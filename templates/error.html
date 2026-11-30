@@ -1,0 +1,2 @@
+{% extends "auth.html" %}{% block title %}Aviso{% endblock %}
+{% block form %}<h2>{{ msg }}</h2><p class="sub">Si crees que es un error, vuelve al inicio e inténtalo de nuevo.</p><p><a class="btn" href="{{ url_for('index') }}">Ir al inicio</a></p>{% endblock %}

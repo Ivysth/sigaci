@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_ui.html" import est %}{% block title %}{{ inc.folio }}{% endblock %}
+{% block head %}{% if inc.latitud %}{% include "_leaflet.html" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="ph"><div><h1><span class="fol">{{ inc.folio }}</span> {{ est(inc.estado) }}</h1><p>{{ inc.categoria }} · prioridad {{ inc.prioridad }}</p></div><a class="btn sec" href="{{ url_for('incidencias') }}">Volver al listado</a></div>
+<div class="cols">
+  <div>
+    <section class="card"><h2>Detalle</h2><p>{{ inc.descripcion }}</p>
+      <p class="sub">{{ inc.ubicacion }}<br>Reportado por {{ inc.autor }} el {{ inc.fecha_registro|fmt }}</p>
+      {% if inc.latitud %}<div class="map sm" id="map-detalle" data-lat="{{ inc.latitud }}" data-lng="{{ inc.longitud }}"></div>{% endif %}
+      {% if inc.foto %}<img class="ev" src="{{ url_for('static', filename='uploads/' + inc.foto) }}" alt="Evidencia del reporte">{% endif %}</section>
+    <section class="card"><h2>Departamento responsable</h2><p><strong>{{ inc.departamento }}</strong></p>
+      <p class="sub">Plazo estimado de atención: {{ inc.dias_sla }} día(s) · fecha límite {{ limite|fmt }}</p></section>
+  </div>
+  <div>
+    <section class="card"><h2>Historial</h2><ul class="tl">
+      {% for h in hist %}<li>{{ est(h.estado) }} <span class="sub">{{ h.fecha|fmt }} · {{ h.autor or '—' }}</span><br>{{ h.comentario }}
+        {% if h.evidencia %}<br><img class="ev" style="max-height:140px" src="{{ url_for('static', filename='uploads/' + h.evidencia) }}" alt="Evidencia de atención">{% endif %}</li>{% endfor %}</ul></section>
+    {% if opciones %}<form class="card" method="post" action="{{ url_for('estado', iid=inc.id_incidencia) }}" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2>{{ 'Confirmar que el problema fue solucionado' if user.rol=='ciudadano' else 'Actualizar estado' }}</h2>
+      <label for="estado">Nuevo estado</label><select id="estado" name="estado">{% for o in opciones %}<option>{{ o }}</option>{% endfor %}</select>
+      <label for="comentario">Observaciones</label><input id="comentario" name="comentario" maxlength="200">
+      {% if user.rol!='ciudadano' %}<label for="evidencia">Foto de evidencia <small>(opcional)</small></label><input id="evidencia" name="evidencia" type="file" accept=".png,.jpg,.jpeg,.webp">{% endif %}
+      <p><button class="btn" type="submit">Guardar cambio</button></p></form>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Reportar incidencia{% endblock %}
+{% block head %}{% include "_leaflet.html" %}{% endblock %}
+{% block content %}
+<div class="ph"><div><h1>Reportar nueva incidencia</h1><p>Cuéntanos qué pasó y dónde. Nosotros lo enviamos al departamento correcto.</p></div></div>
+<form class="card" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="r2">
+    <div><label for="categoria">Categoría</label><select id="categoria" name="categoria" required>{% for c in cats %}<option value="{{ c.nombre }}" {{ 'selected' if form.get('categoria')==c.nombre }}>{{ c.nombre }} — {{ c.departamento }}</option>{% endfor %}</select>
+      <div class="sub">Plazo estimado de atención según la categoría elegida.</div></div>
+    <div><label for="prioridad">Prioridad estimada</label><select id="prioridad" name="prioridad">{% for p in PRIORIDADES %}<option {{ 'selected' if (form.get('prioridad') or 'Media')==p }}>{{ p }}</option>{% endfor %}</select></div>
+  </div>
+  <label for="descripcion">Descripción del problema</label>
+  <textarea id="descripcion" name="descripcion" rows="3" required placeholder="Describe el daño y cualquier referencia útil">{{ form.get('descripcion','') }}</textarea>
+  <label for="ubicacion">Dirección o referencia</label>
+  <input id="ubicacion" name="ubicacion" required maxlength="150" placeholder="Ej.: Calle 5, frente a la escuela" value="{{ form.get('ubicacion','') }}">
+  <label>Ubicación en el mapa <small>(toca el mapa o usa tu ubicación actual)</small></label>
+  <div class="map" id="map-nueva"></div>
+  <input type="hidden" id="latitud" name="latitud" value="{{ form.get('latitud','') }}"><input type="hidden" id="longitud" name="longitud" value="{{ form.get('longitud','') }}">
+  <p class="sub" id="coords">Aún no has marcado la ubicación.</p>
+  <button class="btn sec sm" type="button" id="gps">Usar mi ubicación actual</button>
+  <label for="foto">Fotografía <small>(PNG, JPG o WEBP, máx. 5 MB)</small></label>
+  <input id="foto" name="foto" type="file" accept="image/png,image/jpeg,image/webp"><img id="prev" class="ev" alt="Vista previa de la foto" hidden style="max-height:200px">
+  <p class="acciones"><button class="btn ac" type="submit">Enviar reporte</button> <a class="btn sec" href="{{ url_for('incidencias') }}">Cancelar</a></p>
+</form>
+{% endblock %}

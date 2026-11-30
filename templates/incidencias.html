@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_ui.html" import est %}{% block title %}Incidencias{% endblock %}
+{% block content %}
+<div class="ph"><div><h1>{{ 'Mis reportes' if user.rol=='ciudadano' else ('Incidencias de mi departamento' if user.rol=='funcionario' else 'Todas las incidencias') }}</h1><p>{{ lista|length }} resultado(s)</p></div>
+{% if user.rol in ('ciudadano','administrador') %}<a class="btn ac" href="{{ url_for('nueva') }}">Reportar incidencia</a>{% endif %}</div>
+<form class="card filtros" method="get">
+  <div><label for="q">Buscar</label><input id="q" name="q" type="search" enterkeyhint="search" value="{{ q }}" placeholder="Folio, calle o descripción"></div>
+  <div><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todos</option>{% for e in ESTADOS %}<option {{ 'selected' if e==estado }}>{{ e }}</option>{% endfor %}</select></div>
+  <div><label for="categoria">Categoría</label><select id="categoria" name="categoria"><option value="">Todas</option>{% for c in cats %}<option value="{{ c.id_categoria }}" {{ 'selected' if cat==c.id_categoria|string }}>{{ c.nombre }}</option>{% endfor %}</select></div>
+  <div><label for="prioridad">Prioridad</label><select id="prioridad" name="prioridad"><option value="">Todas</option>{% for p in PRIORIDADES %}<option {{ 'selected' if p==prio }}>{{ p }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Filtrar</button>
+</form>
+<div class="card sc">{% if lista %}<table class="resp"><thead><tr><th>Folio</th><th>Categoría</th><th>Ubicación</th><th>Prioridad</th><th>Estado</th><th>Departamento</th></tr></thead><tbody>
+{% for i in lista %}<tr><td data-l="Folio"><a class="fol" href="{{ url_for('detalle', iid=i.id_incidencia) }}">{{ i.folio }}</a><div class="sub">{{ i.fecha_registro|fmt }}</div></td>
+<td data-l="Categoría">{{ i.categoria }}{% if user.rol!='ciudadano' %}<div class="sub">{{ i.autor }}</div>{% endif %}</td><td data-l="Ubicación">{{ i.ubicacion }}</td>
+<td data-l="Prioridad"><span class="pri pri-{{ i.prioridad }}">{{ i.prioridad }}</span></td><td data-l="Estado">{{ est(i.estado) }}</td><td data-l="Departamento">{{ i.departamento }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="vacio">No hay incidencias con esos filtros.</p>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% macro ico(n) %}<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">{{ {
+'panel':'<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',
+'lista':'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+'mas':'<circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>',
+'ajustes':'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+'campana':'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+'salir':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+'edificio':'<path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>',
+'menu':'<path d="M3 12h18M3 6h18M3 18h18"/>',
+'usuario':'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+'maletin':'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+'escudo':'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+'flecha':'<path d="m9 18 6-6-6-6"/>',
+'pin':'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>'
+}[n]|safe }}</svg>{% endmacro %}
+{% macro est(e) %}<span class="est est-{{ e|replace(' ','-') }}">{{ e }}</span>{% endmacro %}
+
+{% macro reglas(campo, correo='correo', nombre='nombre') %}
+<div class="reglas" data-reglas="{{ campo }}" data-correo="{{ correo }}" data-nombre="{{ nombre }}" aria-live="polite">
+  <div class="medidor" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <p class="sub" data-nivel>Escribe una contraseña para ver si cumple.</p>
+  <ul>
+    <li data-r="len">Entre 8 y 64 caracteres</li>
+    <li data-r="may">Una letra mayúscula</li>
+    <li data-r="min">Una letra minúscula</li>
+    <li data-r="num">Un número</li>
+    <li data-r="esp">Sin espacios</li>
+    <li data-r="id">No contiene tu correo ni tu nombre</li>
+  </ul>
+</div>{% endmacro %}

@@ -1,0 +1,16 @@
+{% extends "auth.html" %}{% from "_ui.html" import reglas %}{% block title %}Configuración inicial{% endblock %}
+{% block form %}
+<h2>Configuración inicial</h2><p class="sub">Primer arranque: crea la cuenta del administrador municipal. Después podrás registrar funcionarios desde Administración.</p>
+<form method="post" novalidate onsubmit="return this.checkValidity()||(this.reportValidity(),false)"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="nombre">Nombre completo</label><input id="nombre" name="nombre" required minlength="3" maxlength="80" autocomplete="name">
+  <label for="correo">Correo electrónico</label>
+  <div><input id="correo" name="correo" type="email" data-email required inputmode="email" placeholder="administrador@dominio.com"><div class="fm" aria-live="polite"></div></div>
+  <label for="telefono">Teléfono <small>(opcional)</small></label><input id="telefono" name="telefono" type="tel" inputmode="tel" pattern="[0-9+\-\s()]{7,20}">
+  <label for="password">Contraseña</label>
+  <div class="pw"><input id="password" name="password" type="password" required minlength="8" maxlength="64" data-clave autocomplete="new-password"><button type="button" data-ver="password" aria-label="Mostrar u ocultar la contraseña">Mostrar</button></div>
+  {{ reglas('password') }}
+  <label for="password2">Repite la contraseña</label>
+  <div><input id="password2" name="password2" type="password" required data-igual="password" autocomplete="new-password"><div class="fm" aria-live="polite"></div></div>
+  <p><button class="btn full" type="submit">Crear administrador</button></p>
+</form>
+{% endblock %}

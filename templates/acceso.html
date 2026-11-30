@@ -1,0 +1,14 @@
+{% extends "auth.html" %}{% from "_ui.html" import ico %}{% block title %}Elige tu acceso{% endblock %}
+{% block form %}
+<h2>¿Cómo quieres ingresar?</h2><p class="sub">Elige el acceso que corresponde a tu cuenta.</p>
+<nav class="portales" aria-label="Accesos">
+{% for k, p in PORTALES.items() %}
+  <a class="portal" href="{{ url_for('login_portal', portal=k) }}">
+    <span class="pi">{{ ico(p.icono) }}</span>
+    <span class="pt"><strong>{{ p.titulo }}</strong><small>{{ p.sub }}</small></span>
+    <span class="pf">{{ ico('flecha') }}</span>
+  </a>
+{% endfor %}
+</nav>
+<p class="cambio">¿Eres ciudadano y aún no tienes cuenta? <a href="{{ url_for('registro') }}">Regístrate aquí</a></p>
+{% endblock %}
