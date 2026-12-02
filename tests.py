@@ -217,6 +217,43 @@ class SigaciTests(unittest.TestCase):
         self.assertIn("'=1+1", texto)                             # fórmula neutralizada
         self.assertNotIn("Ana Pérez", texto)                      # sin datos personales
 
+    # --- notificaciones (RF07 y RF08)
+    def _avisos(self, id_usuario, folio):
+        with sigaci.app.app_context():
+            return [a["mensaje"] for a in db.consulta(
+                "SELECT mensaje FROM notificaciones WHERE id_usuario=%s AND mensaje LIKE %s",
+                (id_usuario, "%" + folio + "%"))]
+
+    def test_16_notificaciones_al_registrar_incidencia(self):
+        """RF08: el funcionario del departamento recibe aviso; RF07: el ciudadano recibe su confirmación."""
+        inc = self._nueva("Baches y Pavimentación")
+        folio = inc["folio"]
+        del_ciudadano = self._avisos(self.ciud, folio)
+        del_funcionario = self._avisos(self.func, folio)
+        self.assertEqual(len(del_ciudadano), 1)
+        self.assertIn("registrado y asignado a " + inc["dep"], del_ciudadano[0])
+        self.assertEqual(len(del_funcionario), 1)
+        self.assertTrue(del_funcionario[0].startswith("Nueva incidencia asignada"))
+        self.assertEqual(self._avisos(self.admin, folio), [])    # el administrador no recibe avisos de cada caso
+
+    def test_17_notificacion_por_cambio_de_estado_y_lectura(self):
+        """RF07: cada cambio de estado avisa al ciudadano; /avisos/leer deja todos como leídos."""
+        inc = self._nueva("Baches y Pavimentación")
+        folio = inc["folio"]
+        f, c = self.entrar("luis@municipio.gob.pa"), self.entrar("ana@correo.com")
+        f.post("/incidencias/%d/estado" % inc["id_incidencia"], data={"estado": "En proceso"})
+        avisos = self._avisos(self.ciud, folio)
+        self.assertTrue(any("cambió a: En proceso" in a for a in avisos))
+        with sigaci.app.app_context():
+            sin_leer = db.consulta("SELECT COUNT(*) AS n FROM notificaciones WHERE id_usuario=%s AND leida=0",
+                                   (self.ciud,), uno=True)["n"]
+        self.assertGreater(sin_leer, 0)
+        self.assertEqual(c.post("/avisos/leer").status_code, 204)
+        with sigaci.app.app_context():
+            sin_leer = db.consulta("SELECT COUNT(*) AS n FROM notificaciones WHERE id_usuario=%s AND leida=0",
+                                   (self.ciud,), uno=True)["n"]
+        self.assertEqual(sin_leer, 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
