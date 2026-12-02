@@ -1,4 +1,4 @@
-"""SIGACI v4.0 · Sistema Inteligente de Gestión y Atención Ciudadana (Municipio de Penonomé).
+"""SIGACI v4.1 · Sistema Inteligente de Gestión y Atención Ciudadana (Municipio de Penonomé).
 Flask + MySQL + HTML/CSS/JS."""
 import csv
 import io
@@ -92,6 +92,43 @@ TRANSICIONES = {"Pendiente": ["En proceso"], "En proceso": ["Resuelta"], "Resuel
 
 def ahora():
     return datetime.now().replace(microsecond=0)
+
+
+ABIERTOS = ("Pendiente", "En proceso")
+
+
+def fecha_limite(fecha_registro, dias_sla):
+    """C-13: fecha límite de atención = fecha de registro + plazo (días) de la categoría."""
+    return fecha_registro + timedelta(days=dias_sla)
+
+
+def esta_vencida(inc, referencia=None):
+    """Una incidencia abierta está fuera de plazo si ya pasó su fecha límite."""
+    if inc["estado"] not in ABIERTOS:
+        return False
+    return (referencia or ahora()) > fecha_limite(inc["fecha_registro"], inc["dias_sla"])
+
+
+def cumplio_plazo(fecha_registro, dias_sla, fecha_resuelta):
+    return fecha_resuelta <= fecha_limite(fecha_registro, dias_sla)
+
+
+def calcular_sla(w, p):
+    """Métrica de cumplimiento: % de incidencias resueltas dentro de su plazo y cantidad de abiertas fuera de plazo.
+    Se mide con la primera vez que la incidencia pasó a «Resuelta» (tabla historial)."""
+    resueltas = db.consulta(
+        "SELECT i.fecha_registro, c.dias_sla, r.f AS fecha_resuelta FROM incidencias i "
+        "JOIN categorias c USING(id_categoria) "
+        "JOIN (SELECT id_incidencia, MIN(fecha) AS f FROM historial WHERE estado='Resuelta' "
+        "GROUP BY id_incidencia) r ON r.id_incidencia=i.id_incidencia WHERE 1=1" + w, p)
+    abiertas = db.consulta(
+        "SELECT i.estado, i.fecha_registro, c.dias_sla FROM incidencias i "
+        "JOIN categorias c USING(id_categoria) WHERE i.estado IN ('Pendiente','En proceso')" + w, p)
+    a_tiempo = sum(1 for r in resueltas if cumplio_plazo(r["fecha_registro"], r["dias_sla"], r["fecha_resuelta"]))
+    ref = ahora()
+    return dict(evaluadas=len(resueltas), a_tiempo=a_tiempo,
+                cumplimiento=round(100.0 * a_tiempo / len(resueltas), 1) if resueltas else None,
+                vencidas=sum(1 for a in abiertas if esta_vencida(a, ref)))
 
 
 @app.template_filter("fmt")
@@ -452,7 +489,8 @@ def panel():
         resueltas = conteo["Resuelta"] + conteo["Cerrada"]
         gestion = dict(por_cat=por_cat, por_dep=por_dep,
                        pct=round(100.0 * resueltas / total, 1) if total else 0.0,
-                       horas=round(float(t) / 60, 1) if t is not None else None)
+                       horas=round(float(t) / 60, 1) if t is not None else None,
+                       sla=calcular_sla(w, p))
     return render_template("panel.html", conteo=conteo, total=total, recientes=recientes,
                            puntos=puntos, gestion=gestion)
 
@@ -476,6 +514,9 @@ def incidencias():
         w += " AND (i.folio LIKE %s OR i.descripcion LIKE %s OR i.ubicacion LIKE %s)"
         p += ["%" + q + "%"] * 3
     lista = db.consulta(SELECT_INC + "WHERE 1=1" + w + " ORDER BY i.id_incidencia DESC LIMIT 200", p)
+    ref = ahora()
+    for i in lista:
+        i["vencida"] = esta_vencida(i, ref)
     cats = db.consulta("SELECT id_categoria, nombre FROM categorias ORDER BY nombre")
     return render_template("incidencias.html", lista=lista, cats=cats, q=q, estado=estado,
                            cat=cat, prio=prio, PRIORIDADES=PRIORIDADES)
@@ -527,8 +568,9 @@ def detalle(iid):
         opciones = TRANSICIONES.get(inc["estado"], [])
     else:
         opciones = []
-    limite = inc["fecha_registro"] + timedelta(days=inc["dias_sla"])
-    return render_template("detalle.html", inc=inc, hist=hist, opciones=opciones, limite=limite)
+    limite = fecha_limite(inc["fecha_registro"], inc["dias_sla"])
+    return render_template("detalle.html", inc=inc, hist=hist, opciones=opciones, limite=limite,
+                           vencida=esta_vencida(inc))
 
 
 @app.route("/incidencias/<int:iid>/estado", methods=["POST"])

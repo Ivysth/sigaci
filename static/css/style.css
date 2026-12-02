@@ -85,6 +85,7 @@ a.stat:active{transform:scale(.97)}
 .est{display:inline-block;padding:.12rem .65rem;border-radius:99px;font-size:.78rem;font-weight:700;border:1px solid;white-space:nowrap}
 .est-Pendiente{color:#be123c;background:#fff1f2;border-color:#fecdd3}.est-En-proceso{color:#b45309;background:#fffbeb;border-color:#fde68a}
 .est-Resuelta{color:var(--green-t);background:#f0fdf4;border-color:#bbf7d0}.est-Cerrada{color:var(--slate);background:#f1f5f9;border-color:#cbd5e1}
+.venc{display:inline-block;margin-left:.4rem;padding:.1rem .5rem;border-radius:.6rem;background:#fee2e2;color:#991b1b;font-size:.75rem;font-weight:700}
 .pri{font-size:.78rem;font-weight:700;color:var(--muted)}.pri-Crítica{color:#be123c}.pri-Alta{color:var(--ac-btn)}
 .msg{padding:.8rem 1rem;border-radius:1rem;margin-bottom:1rem;border:1px solid;font-size:.92rem;font-weight:500}
 .msg.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.msg.error{background:#fff1f2;border-color:#fecdd3;color:#9f1239}

@@ -1,4 +1,4 @@
-# SIGACI v4.0 – Sistema Inteligente de Gestión y Atención Ciudadana
+# SIGACI v4.1 – Sistema Inteligente de Gestión y Atención Ciudadana
 Municipio de Penonomé · Flask + MySQL + HTML/CSS/JavaScript (Leaflet + OpenStreetMap)
 
 ## Requisitos
@@ -57,6 +57,7 @@ y le indica el correcto. Tras 5 intentos fallidos con un mismo correo, ese corre
 - El bloqueo por intentos fallidos se guarda en MySQL (tabla `intentos_login`) y sobrevive a reinicios.
 - Las fotos se validan por su contenido real (PNG, JPG o WEBP), no solo por la extensión; se guardan con nombre aleatorio.
 - Clave de sesión aleatoria (nunca una clave pública fija), cookie `HttpOnly` y `SameSite=Lax`, cabeceras `nosniff`, `X-Frame-Options` y `Referrer-Policy`.
+- Cierre de sesión solo por POST con token CSRF (un enlace externo no puede cerrar la sesión).
 - Modo debug apagado por defecto y bloqueado fuera de `127.0.0.1`.
 - Control de acceso por rol en el servidor (no solo botones ocultos) y alcance por departamento.
 
@@ -72,15 +73,15 @@ desplegable; las tablas se muestran como tarjetas en teléfono; botones y campos
 1. Registro e inicio de sesión por roles, con correo y contraseña validados (RF01, RF02).
 2. Reporte de incidencias con mapa, foto y asignación automática de departamento (RF03, RF04).
 3. Seguimiento con historial, cambio de estado, evidencia y avisos internos (RF05–RF08).
-4. Panel de indicadores para funcionarios, alcaldía y administración, con descarga de incidencias en CSV para Excel (RF09).
+4. Panel de indicadores para funcionarios, alcaldía y administración, con descarga de incidencias en CSV para Excel (RF09), porcentaje de incidencias resueltas dentro del plazo y marca «Fuera de plazo» en las abiertas vencidas.
 5. Administración de usuarios, departamentos y categorías (RF10).
 
 ## Fuera de esta versión
 SMS o correos reales, recuperación de contraseña (requiere un servidor de correo), reportes en PDF, app nativa,
-HTTPS propio (se recomienda un proxy como Nginx o Caddy con certificado), cierre de sesión por POST,
+HTTPS propio (se recomienda un proxy como Nginx o Caddy con certificado),
 política de seguridad de contenido (CSP).
 
 ## Pruebas
-- `python tests.py` → 20 pruebas automáticas (usa la base `sigaci_test`, que se recrea en cada ejecución).
+- `python tests.py` → 24 pruebas automáticas (usa la base `sigaci_test`, que se recrea en cada ejecución).
 - `herramientas/datos_demo.py` + `herramientas/pruebas_ui.py` → datos de demostración y capturas en 3 tamaños
   con Playwright (`pip install playwright` y `playwright install chromium`). Las capturas salen en `evidencias/capturas/`.

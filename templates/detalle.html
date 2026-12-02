@@ -9,7 +9,7 @@
       {% if inc.latitud %}<div class="map sm" id="map-detalle" data-lat="{{ inc.latitud }}" data-lng="{{ inc.longitud }}"></div>{% endif %}
       {% if inc.foto %}<img class="ev" src="{{ url_for('static', filename='uploads/' + inc.foto) }}" alt="Evidencia del reporte">{% endif %}</section>
     <section class="card"><h2>Departamento responsable</h2><p><strong>{{ inc.departamento }}</strong></p>
-      <p class="sub">Plazo estimado de atención: {{ inc.dias_sla }} día(s) · fecha límite {{ limite|fmt }}</p></section>
+      <p class="sub">Plazo estimado de atención: {{ inc.dias_sla }} día(s) · fecha límite {{ limite|fmt }}{% if vencida %} <span class="venc">Fuera de plazo</span>{% endif %}</p></section>
   </div>
   <div>
     <section class="card"><h2>Historial</h2><ul class="tl">

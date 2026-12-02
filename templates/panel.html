@@ -24,7 +24,9 @@
   <p><a class="btn sm sec" href="{{ url_for('exportar_csv') }}">Descargar incidencias (CSV)</a></p>
   <div class="grid4"><div class="stat"><b>{{ total }}</b><span>Incidencias totales</span></div>
   <div class="stat"><b>{{ gestion.pct }}%</b><span>Resueltas o cerradas</span></div>
-  <div class="stat"><b>{{ gestion.horas if gestion.horas is not none else '—' }}{% if gestion.horas is not none %} h{% endif %}</b><span>Tiempo promedio hasta resolver</span></div></div>
+  <div class="stat"><b>{{ gestion.horas if gestion.horas is not none else '—' }}{% if gestion.horas is not none %} h{% endif %}</b><span>Tiempo promedio hasta resolver</span></div>
+  <div class="stat"><b>{% if gestion.sla.cumplimiento is not none %}{{ gestion.sla.cumplimiento }}%{% else %}—{% endif %}</b><span>Resueltas dentro del plazo</span></div></div>
+  <p class="sub">Plazo = fecha de registro + días de atención de la categoría. {{ gestion.sla.a_tiempo }} de {{ gestion.sla.evaluadas }} resueltas a tiempo · {{ gestion.sla.vencidas }} abierta(s) fuera de plazo.</p>
   <div class="cols"><div><h2>Por categoría</h2>{% set mx = (gestion.por_cat|map(attribute='n')|max) if gestion.por_cat else 1 %}
     {% for r in gestion.por_cat %}<div class="bar"><span>{{ r.k }}</span><div class="t"><i style="width:{{ (100*r.n/mx)|round }}%"></i></div><b>{{ r.n }}</b></div>{% else %}<p class="vacio">Sin datos todavía.</p>{% endfor %}</div>
   <div><h2>Por departamento</h2>{% set mx2 = (gestion.por_dep|map(attribute='n')|max) if gestion.por_dep else 1 %}

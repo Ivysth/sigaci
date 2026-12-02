@@ -12,6 +12,6 @@
 <div class="card sc">{% if lista %}<table class="resp"><thead><tr><th>Folio</th><th>Categoría</th><th>Ubicación</th><th>Prioridad</th><th>Estado</th><th>Departamento</th></tr></thead><tbody>
 {% for i in lista %}<tr><td data-l="Folio"><a class="fol" href="{{ url_for('detalle', iid=i.id_incidencia) }}">{{ i.folio }}</a><div class="sub">{{ i.fecha_registro|fmt }}</div></td>
 <td data-l="Categoría">{{ i.categoria }}{% if user.rol!='ciudadano' %}<div class="sub">{{ i.autor }}</div>{% endif %}</td><td data-l="Ubicación">{{ i.ubicacion }}</td>
-<td data-l="Prioridad"><span class="pri pri-{{ i.prioridad }}">{{ i.prioridad }}</span></td><td data-l="Estado">{{ est(i.estado) }}</td><td data-l="Departamento">{{ i.departamento }}</td></tr>{% endfor %}</tbody></table>
+<td data-l="Prioridad"><span class="pri pri-{{ i.prioridad }}">{{ i.prioridad }}</span></td><td data-l="Estado">{{ est(i.estado) }}{% if i.vencida %}<span class="venc">Fuera de plazo</span>{% endif %}</td><td data-l="Departamento">{{ i.departamento }}</td></tr>{% endfor %}</tbody></table>
 {% else %}<p class="vacio">No hay incidencias con esos filtros.</p>{% endif %}</div>
 {% endblock %}

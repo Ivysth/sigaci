@@ -1,9 +1,10 @@
-"""Pruebas automáticas de SIGACI v4.0 (usan la base de datos MySQL 'sigaci_test').
+"""Pruebas automáticas de SIGACI v4.1 (usan la base de datos MySQL 'sigaci_test').
 Ejecutar:  python tests.py        (el servidor MySQL debe estar encendido)"""
 import io
 import os
 import time
 import unittest
+from datetime import datetime, timedelta
 
 import pymysql
 from werkzeug.datastructures import FileStorage
@@ -275,6 +276,36 @@ class SigaciTests(unittest.TestCase):
             self.assertEqual(c.get("/panel").status_code, 302)     # ya sin sesión: redirige al acceso
         finally:
             sigaci.app.config["CSRF_ACTIVO"] = False
+
+    # --- cumplimiento de plazo (SLA, C-13)
+    def test_19_cumplimiento_de_plazo_y_vencidas(self):
+        base, ref = datetime(2026, 12, 1, 12, 0), datetime(2026, 12, 10, 12, 0)
+        abierta = lambda dias: {"estado": "Pendiente", "fecha_registro": base, "dias_sla": dias}
+        self.assertTrue(sigaci.esta_vencida(abierta(3), ref))
+        self.assertFalse(sigaci.esta_vencida(abierta(10), ref))
+        self.assertFalse(sigaci.esta_vencida(dict(abierta(3), estado="Resuelta"), ref))   # solo las abiertas vencen
+        self.assertTrue(sigaci.cumplio_plazo(base, 3, base + timedelta(days=2)))
+        self.assertFalse(sigaci.cumplio_plazo(base, 3, base + timedelta(days=4)))
+        # integración: una incidencia registrada hace 90 días, aún abierta, aparece fuera de plazo
+        inc = self._nueva("Luminaria Apagada")
+        iid = inc["id_incidencia"]
+        with sigaci.app.app_context():
+            db.ejecutar("UPDATE incidencias SET fecha_registro=%s WHERE id_incidencia=%s",
+                        (datetime.now() - timedelta(days=90), iid))
+            db.confirmar()
+            self.assertGreaterEqual(sigaci.calcular_sla("", [])["vencidas"], 1)
+        adm = self.entrar("admin@municipio.gob.pa")
+        self.assertIn("Fuera de plazo".encode(), adm.get("/incidencias").data)
+        self.assertIn("Fuera de plazo".encode(), adm.get("/incidencias/%d" % iid).data)
+        # al resolverla tarde, el cumplimiento baja del 100 %
+        adm.post("/incidencias/%d/estado" % iid, data={"estado": "En proceso"})
+        adm.post("/incidencias/%d/estado" % iid, data={"estado": "Resuelta"})
+        with sigaci.app.app_context():
+            sla = sigaci.calcular_sla("", [])
+        self.assertGreaterEqual(sla["evaluadas"], 1)
+        self.assertLess(sla["a_tiempo"], sla["evaluadas"])
+        self.assertLess(sla["cumplimiento"], 100.0)
+        self.assertIn("Resueltas dentro del plazo".encode(), adm.get("/panel").data)
 
 
 if __name__ == "__main__":
