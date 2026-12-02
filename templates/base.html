@@ -30,7 +30,7 @@
       {% else %}<div class="av-i">Sin avisos por ahora.</div>{% endfor %}
     </div>
   </div>
-  <div class="salir"><a href="{{ url_for('logout') }}">{{ ico('salir') }} Cerrar sesión</a></div>
+  <form class="salir" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{{ ico('salir') }} Cerrar sesión</button></form>
 </aside>
 <main class="main">
   {% with m = get_flashed_messages(with_categories=true) %}{% for c, t in m %}<div class="msg {{ c }}" role="alert">{{ t }}</div>{% endfor %}{% endwith %}

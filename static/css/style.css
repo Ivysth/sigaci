@@ -50,7 +50,7 @@ img{max-width:100%}
 .av-i{background:rgba(255,255,255,.1);border-radius:.8rem;padding:.55rem .7rem;font-size:.8rem;color:#fff}.av-i small{color:var(--b200);display:block}
 .av-i.nuevo{background:var(--b600);border:1px solid var(--b200)}
 .salir{padding:1rem;border-top:1px solid rgba(255,255,255,.12)}
-.salir a{display:flex;gap:.6rem;align-items:center;min-height:var(--tap);color:var(--b100);text-decoration:none;font-weight:600;font-size:.92rem;padding:.6rem 1rem;border-radius:1rem;background:var(--b800)}
+.salir a,.salir button{display:flex;gap:.6rem;align-items:center;width:100%;min-height:var(--tap);color:var(--b100);text-decoration:none;font:inherit;font-weight:600;font-size:.92rem;padding:.6rem 1rem;border:0;border-radius:1rem;background:var(--b800);cursor:pointer;text-align:left}
 
 /* ---------- contenido ---------- */
 .ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.8rem 1rem;align-items:center;margin-bottom:1.1rem}

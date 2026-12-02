@@ -51,7 +51,7 @@ def verificar_csrf():
 def cabeceras_seguras(resp):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "DENY")
-    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("Referrer-Policy", "same-origin")
     return resp
 
 # Tres accesos independientes. Cada portal solo deja entrar a los roles que le corresponden.
@@ -300,8 +300,9 @@ def login_portal(portal):
                            PORTALES=PORTALES)
 
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
+    """C-12: solo por POST (con token CSRF); un enlace externo ya no puede cerrar la sesión."""
     session.clear()
     return redirect(url_for("acceso"))
 

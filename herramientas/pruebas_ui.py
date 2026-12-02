@@ -38,7 +38,7 @@ with sync_playwright() as p:
             if portal=="administrador":
                 pg.goto(B+"/administracion"); shot("09_admin_usuarios")
                 pg.select_option("#rol","administrador"); shot("09b_admin_rol_admin")
-            pg.goto(B+"/logout")
+            pg.context.clear_cookies()
         ctx.close()
     # pruebas de comportamiento
     ctx=br.new_context(viewport={"width":390,"height":844}); pg=ctx.new_page()

@@ -254,6 +254,28 @@ class SigaciTests(unittest.TestCase):
                                    (self.ciud,), uno=True)["n"]
         self.assertEqual(sin_leer, 0)
 
+    # --- cierre de sesión (C-12)
+    def test_18_cierre_de_sesion_solo_por_post_con_token(self):
+        sigaci.app.config["CSRF_ACTIVO"] = True
+        try:
+            c = sigaci.app.test_client()
+            c.get("/login/ciudadano")                              # crea el token de la sesión
+            with c.session_transaction() as s:
+                token = s["csrf"]
+            c.post("/login/ciudadano", data={"correo": "ana@correo.com", "password": "Clave1234",
+                                             "csrf_token": token})
+            self.assertEqual(c.get("/panel").status_code, 200)     # sesión iniciada
+            with c.session_transaction() as s:                     # el inicio de sesión renueva el token
+                token = s["csrf"]
+            self.assertEqual(c.get("/logout").status_code, 405)    # por enlace (GET) ya no se cierra
+            self.assertEqual(c.get("/panel").status_code, 200)
+            self.assertEqual(c.post("/logout").status_code, 400)   # POST sin token: rechazado
+            self.assertEqual(c.get("/panel").status_code, 200)
+            self.assertEqual(c.post("/logout", data={"csrf_token": token}).status_code, 302)
+            self.assertEqual(c.get("/panel").status_code, 302)     # ya sin sesión: redirige al acceso
+        finally:
+            sigaci.app.config["CSRF_ACTIVO"] = False
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
